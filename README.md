@@ -6,7 +6,17 @@ Send a short message, reminder or status update to your Android phone. Tap a not
 
 Build the **local** version to try the app without an account. Build the **push** version with your own Firebase project to receive alerts while the app is closed. This repository distributes source code only.
 
-[Build and install](#build-and-install) · [Enable push](#enable-push) · [Send an alert](#send-an-alert) · [Integrate a sender](docs/messages.md) · [Optional MCP setup](sender/CONNECT.md)
+[Screenshots](#screenshots) · [Build and install](#build-and-install) · [Enable push](#enable-push) · [Send an alert](#send-an-alert) · [Integrate a sender](docs/messages.md) · [Optional MCP setup](sender/CONNECT.md)
+
+## Screenshots
+
+Browse alerts by day, open a message, or test a notification from Setup. These screenshots use fictional alerts in the local build.
+
+<p align="center">
+  <a href="docs/screenshots/recent-alerts.png"><img src="docs/screenshots/recent-alerts.png" width="32%" alt="Recent alerts in dark mode, grouped by day with all four importance levels"></a>
+  <a href="docs/screenshots/alert-details.png"><img src="docs/screenshots/alert-details.png" width="32%" alt="A high-priority train platform change in light mode, with a send time and an optional link"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="32%" alt="Setup showing notification permissions, importance selection and the local test button"></a>
+</p>
 
 ## Build and install
 
