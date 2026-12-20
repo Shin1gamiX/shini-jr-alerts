@@ -18,6 +18,14 @@ Browse alerts by day, open a message, or test a notification from Setup. These s
   <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="32%" alt="Setup showing notification permissions, importance selection and the local test button"></a>
 </p>
 
+### Notification panel
+
+Each alert has a colored dot and a text label for its importance. In this Android 13 example, High appears on its own. Expanding the group reveals Medium, Low and Info. Grouping and icon colors can vary by device.
+
+<p align="center">
+  <a href="docs/screenshots/notification-panel.png"><img src="docs/screenshots/notification-panel.png" width="360" alt="Android notification panel showing a red High train update, orange Medium library reminder, green Low plant reminder and blue Info backup confirmation"></a>
+</p>
+
 ## Build and install
 
 You need a JDK (tested with **JDK 21**), Android SDK Platform **36**, Build Tools **36.0.0**, and an Android **8.0+** device or emulator. Android Studio's SDK Manager can install the SDK components. Set `JAVA_HOME` to your JDK and `ANDROID_HOME` to your SDK directory, or let Android Studio configure the SDK location in `local.properties`.
