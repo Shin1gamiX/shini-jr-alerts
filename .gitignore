@@ -1,0 +1,56 @@
+# Local SDK, signing and IDE settings
+local.properties
+keystore.properties
+key.properties
+signing.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Android and Gradle outputs
+.gradle/
+.kotlin/
+build/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.apks
+*.idsig
+*.hprof
+*.log
+
+# Keep all Firebase configs, credential files and device tokens out of Git.
+google-services*.json
+*.json
+.env
+.env.*
+secrets/
+credentials/
+*service-account*
+*service_account*
+*device-token*
+*device_token*
+*.token
+*.db
+*.db-*
+*.sqlite*
+.verification/
+.tooling/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
