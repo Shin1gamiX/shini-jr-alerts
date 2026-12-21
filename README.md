@@ -10,20 +10,24 @@ Build the **local** version to try the app without an account. Build the **push*
 
 ## Screenshots
 
-Browse alerts by day, open a message, or test an urgent alarm from Setup. These screenshots use fictional alerts on an Android emulator.
-
-<p align="center">
-  <a href="docs/screenshots/recent-alerts.png"><img src="docs/screenshots/recent-alerts.png" width="32%" alt="Recent alerts in dark mode, grouped by day with color-coded importance labels"></a>
-  <a href="docs/screenshots/alert-details.png"><img src="docs/screenshots/alert-details.png" width="32%" alt="A high-priority train platform change in light mode, with a send time and an optional link"></a>
-  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="32%" alt="Setup with ringing enabled for Urgent and a warning above the local alarm test"></a>
-</p>
+These fictional alerts come from the local build of v0.5.1 on an Android 13 emulator. Select an image to view it at full size.
 
 ### Notification panel
 
-This Android 13 example shows the four original levels. In v0.5.1, [Urgent](#urgent-alarms) adds `🚨 URGENT ·` before the notification title. The app requests a bright red accent. Android controls grouping, layout and icon tint.
+In **Recent alerts**, a red outline distinguishes [Urgent](#urgent-alarms) from High. In the notification panel, the leak alert starts with `🚨 URGENT ·`. Both screens offer **Stop alarm** while the alarm is active. Android controls grouping and icon colors.
 
 <p align="center">
-  <a href="docs/screenshots/notification-panel.png"><img src="docs/screenshots/notification-panel.png" width="360" alt="Android notification panel showing a red High train update, orange Medium library reminder, green Low plant reminder and blue Info backup confirmation"></a>
+  <a href="docs/screenshots/recent-alerts.png"><img src="docs/screenshots/recent-alerts.png" width="350" alt="Recent alerts with a red Stop alarm button and an outlined URGENT badge above High, Medium, Low and Info"></a>
+  <a href="docs/screenshots/notification-panel.png"><img src="docs/screenshots/notification-panel.png" width="350" alt="Android notification panel with the Urgent kitchen leak, a siren icon and Stop alarm above the other four alert levels"></a>
+</p>
+
+### Alert details and Setup
+
+Open the alert to see its send time, full message and optional link. In **Setup**, select **Urgent** to try the alarm locally without configuring Firebase.
+
+<p align="center">
+  <a href="docs/screenshots/alert-details.png"><img src="docs/screenshots/alert-details.png" width="350" alt="Kitchen leak details with a red outlined URGENT badge, send time and example sensor link"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="350" alt="Setup with ringing enabled, URGENT selected for the local test and a warning that the alarm can sound"></a>
 </p>
 
 ## Build and install
