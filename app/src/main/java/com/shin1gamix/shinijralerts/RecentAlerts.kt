@@ -250,7 +250,7 @@ private fun AlertRow(alert: Alert, zone: ZoneId, connected: Boolean, onClick: ()
         AlertImportance.LOW -> if (dark) Color(0xFF77DCB5) else Color(0xFF126C4D)
         AlertImportance.MEDIUM -> if (dark) Color(0xFFFFBF73) else Color(0xFF895005)
         AlertImportance.HIGH -> if (dark) Color(0xFFFF8791) else Color(0xFFBD263B)
-        AlertImportance.URGENT -> if (dark) Color(0xFFFF91E2) else Color(0xFFA20C73)
+        AlertImportance.URGENT -> urgentAccent(dark)
     }
     val line = MaterialTheme.colorScheme.outlineVariant
     val time = ClockTime.format(Instant.ofEpochMilli(alert.timestamp).atZone(zone))
@@ -258,8 +258,12 @@ private fun AlertRow(alert: Alert, zone: ZoneId, connected: Boolean, onClick: ()
     val dotX = if (stackTime) 6.dp else with(LocalDensity.current) { 16.sp.toDp() * 3.8f }
     val timeAndLevel = @Composable {
         Text(time, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
-        Text(alert.importance.label, fontSize = 13.sp, lineHeight = 20.sp,
-            fontWeight = FontWeight.Medium, color = tint)
+        if (alert.importance == AlertImportance.URGENT) {
+            UrgentBadge(if (stackTime) Modifier else Modifier.padding(vertical = 2.dp))
+        } else {
+            Text(alert.importance.label, fontSize = 13.sp, lineHeight = 20.sp,
+                fontWeight = FontWeight.Medium, color = tint)
+        }
         if (alert.sentAt == null) {
             Text("Received", fontSize = 12.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.outline)
         }

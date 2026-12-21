@@ -1,8 +1,14 @@
-# Compatibility notes for v0.5.0
+# Compatibility notes for v0.5.1
 
 Reviewed 21 December 2026. These notes describe the versions used for this release. Check current release notes and advisories again before updating a build or a sender.
 
-## Upgrading an existing installation
+## Upgrading from v0.5.0
+
+Install the new build over the previous app with the same application ID and signing key. An already registered installation needs no new sender configuration. This update changes the presentation of Urgent alerts. It keeps the wire value `urgent`, existing channels, stored titles, alarm settings and database schema.
+
+The badge uses [Compose Foundation 1.11.4](https://developer.android.com/jetpack/androidx/releases/compose-foundation#1.11.4) and [bold text](https://developer.android.com/reference/kotlin/androidx/compose/ui/text/font/FontWeight). Android controls the [notification template](https://developer.android.com/develop/ui/views/notifications/custom-notification). A siren and an uppercase label in the title identify the level even if the device hides the [accent color](https://developer.android.com/reference/android/app/Notification.Builder).
+
+## Migrating older registration tokens
 
 1. Deploy support for both target types to **every sender**. Keep the existing registration token available for installations still on the old version.
 2. Install the update with the same application ID and signing key. Keep your sender ready when you confirm registration in Setup.

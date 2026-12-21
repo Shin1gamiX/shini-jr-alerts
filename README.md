@@ -20,7 +20,7 @@ Browse alerts by day, open a message, or test an urgent alarm from Setup. These 
 
 ### Notification panel
 
-Each alert has a colored marker and an importance label. This Android 13 example shows the four original levels. Version 0.4.0 adds [Urgent](#urgent-alarms) with a siren marker. Grouping and icon colors can vary by device.
+This Android 13 example shows the four original levels. In v0.5.1, [Urgent](#urgent-alarms) adds `🚨 URGENT ·` before the notification title. The app requests a bright red accent. Android controls grouping, layout and icon tint.
 
 <p align="center">
   <a href="docs/screenshots/notification-panel.png"><img src="docs/screenshots/notification-panel.png" width="360" alt="Android notification panel showing a red High train update, orange Medium library reminder, green Low plant reminder and blue Info backup confirmation"></a>
@@ -138,6 +138,8 @@ A sender needs to be running **when it sends**. For unattended alerts, run your 
 
 ## Urgent alarms
 
+Look for the bold, red-outlined **URGENT** badge in Recent alerts, alert details and the Setup test menu. High keeps its regular label. The notification prefix leaves the original message title unchanged in the inbox.
+
 Use `urgent` for time-critical messages. **Setup → Ring for urgent alerts** starts enabled. Set a comfortable alarm volume, select **Urgent** in the local test menu and send a local notification. Tap **Stop alarm** in the notification or app, or open that alert to silence it. Turning the switch off stops a current alarm and keeps future urgent alerts visual.
 
 The app uses a short-lived foreground service for alarm audio, vibration and a timed CPU wake lock. It leaves the phone's volume and Do Not Disturb settings unchanged. Keep alarm volume above zero and allow alarms in Do Not Disturb. An urgent alert can arrive silently if the channel is blocked or lowered, [Android restricts background starts](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start), or the push is stale. Test on your own device with the screen locked.
@@ -150,7 +152,7 @@ python sender/send_alert.py --project example-alerts --title "Freezer door open"
 
 ## Development
 
-Read the [v0.5.0 compatibility notes](docs/compatibility.md) for the sender migration order, rollback limits, dependency choices and maintenance checks.
+Read the [compatibility notes](docs/compatibility.md) for the sender migration order, rollback limits, dependency choices and maintenance checks.
 
 The build selects one flavor at a time. Use `-PwithPush=true` for every push task, including lint. From the repository root, run these checks with `.\gradlew.bat` in place of `./gradlew` on Windows.
 

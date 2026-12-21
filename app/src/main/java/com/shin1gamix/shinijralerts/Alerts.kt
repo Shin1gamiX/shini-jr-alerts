@@ -23,7 +23,7 @@ private fun AlertImportance.notificationCue(): NotificationCue = when (this) {
     AlertImportance.LOW -> NotificationCue("🟢", R.drawable.ic_notification)
     AlertImportance.MEDIUM -> NotificationCue("🟠", R.drawable.ic_notification_medium)
     AlertImportance.HIGH -> NotificationCue("🔴", R.drawable.ic_notification_high)
-    AlertImportance.URGENT -> NotificationCue("🚨", R.drawable.ic_notification_urgent)
+    AlertImportance.URGENT -> NotificationCue("🚨 ${label.uppercase()} ·", R.drawable.ic_notification_urgent)
 }
 
 object Alerts {
@@ -143,11 +143,12 @@ object Alerts {
             .setContentTitle("${cue.marker} ${alert.title}")
             .setContentText(alert.body)
             .setStyle(Notification.BigTextStyle().bigText(alert.body))
-            .setSubText(alert.importance.label)
             .setColor(alert.importance.color)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(tap)
             .setAutoCancel(!ringing)
+        // Android can show subtext beside the title, which already labels urgent alerts.
+        if (alert.importance != AlertImportance.URGENT) builder.setSubText(alert.importance.label)
         if (ringing) {
             val stop = Intent(context, StopAlarmReceiver::class.java).apply {
                 data = intent.data

@@ -8,7 +8,7 @@ enum class AlertImportance(val wireName: String, val label: String, val color: I
     LOW("low", "Low", 0xFF208455.toInt()),
     MEDIUM("medium", "Medium", 0xFFCA8100.toInt()),
     HIGH("high", "High", 0xFFD33541.toInt()),
-    URGENT("urgent", "Urgent", 0xFFD51078.toInt());
+    URGENT("urgent", "Urgent", 0xFFE11216.toInt());
 
     companion object {
         fun fromWireName(value: String?): AlertImportance =

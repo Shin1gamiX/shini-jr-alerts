@@ -181,7 +181,8 @@ private fun TestImportanceMenu(importance: AlertImportance, enabled: Boolean, ch
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }, enabled = enabled) {
-            ImportanceLabel(importance, prefix = "Test importance · ")
+            ImportanceLabel(importance, modifier = Modifier.weight(1f, fill = false),
+                prefix = "Test importance · ")
             Text("▾", modifier = Modifier.padding(start = 6.dp).clearAndSetSemantics {})
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
