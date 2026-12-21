@@ -156,8 +156,8 @@ The build selects one flavor at a time. Use `-PwithPush=true` for every push tas
 
 ```sh
 python -B -m unittest discover -s sender -p "test_send_alert.py" -v
-./gradlew :app:lintLocalDebug
-./gradlew -PwithPush=true :app:lintPushDebug
+./gradlew --warning-mode=fail :app:assembleLocalDebug :app:lintLocalDebug
+./gradlew --warning-mode=fail -PwithPush=true :app:assemblePushDebug :app:lintPushDebug
 ```
 
 Shared UI, storage and notification logic live in [app/src/main](app/src/main). The [local](app/src/local) and [push](app/src/push) source sets supply different registration behavior. [sender](sender) is an independent Python tool.

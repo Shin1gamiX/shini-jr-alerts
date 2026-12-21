@@ -48,6 +48,11 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.18.0")
     implementation("androidx.activity:activity-compose:1.13.1")
+    constraints {
+        implementation("androidx.lifecycle:lifecycle-runtime:2.10.0") {
+            because("Lifecycle 2.9.4 bundles lint checks incompatible with Android Gradle Plugin 9.5")
+        }
+    }
     // Compose 1.12+ requires compileSdk 37. Keep the UI family aligned on SDK 36.
     val composeVersion = "1.11.4"
     implementation("androidx.compose.ui:ui:$composeVersion")

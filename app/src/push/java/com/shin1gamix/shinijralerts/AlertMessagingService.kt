@@ -5,7 +5,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-// AGP 9.1 lint only recognizes the deprecated onNewToken. Remove when it recognizes onRegistered.
+// Lint 9.5 still requires the deprecated onNewToken. Remove when it recognizes onRegistered.
 @SuppressLint("MissingFirebaseInstanceTokenRefresh")
 class AlertMessagingService : FirebaseMessagingService() {
     override fun onRegistered(installationId: String) {
