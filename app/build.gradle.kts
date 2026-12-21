@@ -5,7 +5,7 @@ buildscript {
             mavenCentral()
         }
         dependencies {
-            classpath("com.google.gms:google-services:4.4.3")
+            classpath("com.google.gms:google-services:4.6.0")
         }
     }
 }
@@ -31,8 +31,8 @@ android {
             .getOrElse("io.github.shin1gamix.shinijralerts")
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 9
+        versionName = "0.5.0"
     }
     flavorDimensions += "delivery"
     productFlavors {
@@ -46,13 +46,28 @@ android {
 }
 
 dependencies {
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.compose.ui:ui:1.8.2")
-    implementation("androidx.compose.foundation:foundation:1.8.2")
-    implementation("androidx.compose.runtime:runtime:1.8.2")
-    implementation("androidx.compose.material3:material3:1.3.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    // Compose 1.12+ requires compileSdk 37. Keep the UI family aligned on SDK 36.
+    val composeVersion = "1.11.4"
+    implementation("androidx.compose.ui:ui:$composeVersion")
+    implementation("androidx.compose.foundation:foundation:$composeVersion")
+    implementation("androidx.compose.runtime:runtime:$composeVersion")
+    implementation("androidx.compose.material3:material3:1.4.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     if (withPush) {
-        add("pushImplementation", "com.google.firebase:firebase-messaging:24.1.2")
+        add("pushImplementation", "com.google.firebase:firebase-messaging:26.0.3")
+    }
+
+    // Both DynamicAnimation and Play services stats bring in this old aggregate.
+    // Only prune its unused broadcast library. Other direct consumers retain their own edges.
+    components.withModule("androidx.legacy:legacy-support-core-utils") {
+        if (id.version == "1.0.0") {
+            allVariants {
+                withDependencies {
+                    removeAll { it.group == "androidx.localbroadcastmanager" && it.name == "localbroadcastmanager" }
+                }
+            }
+        }
     }
 }

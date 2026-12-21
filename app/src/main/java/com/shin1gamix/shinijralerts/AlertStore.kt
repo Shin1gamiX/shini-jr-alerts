@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.sqlite.transaction
 
 internal class AlertStore(context: Context) : SQLiteOpenHelper(context, "alerts.db", null, 3) {
     override fun onCreate(db: SQLiteDatabase) {
@@ -42,10 +43,9 @@ internal class AlertStore(context: Context) : SQLiteOpenHelper(context, "alerts.
             put("importance", alert.importance.wireName)
             put("sent_at", alert.sentAt)
         }
-        db.beginTransaction()
-        try {
+        return db.transaction {
             val rowId = db.insertWithOnConflict("alerts", null, values, SQLiteDatabase.CONFLICT_IGNORE)
-            if (rowId == -1L) return null
+            if (rowId == -1L) return@transaction null
             val evicted = mutableListOf<String>()
             db.rawQuery(
                 "SELECT id FROM alerts ORDER BY rowid DESC LIMIT -1 OFFSET $HISTORY_LIMIT",
@@ -54,10 +54,7 @@ internal class AlertStore(context: Context) : SQLiteOpenHelper(context, "alerts.
                 while (cursor.moveToNext()) evicted += cursor.getString(0)
             }
             for (id in evicted) db.delete("alerts", "id = ?", arrayOf(id))
-            db.setTransactionSuccessful()
-            return evicted
-        } finally {
-            db.endTransaction()
+            evicted
         }
     }
 

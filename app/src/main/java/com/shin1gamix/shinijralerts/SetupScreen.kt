@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -34,6 +35,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,11 +54,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.UUID
-import kotlin.coroutines.resume
 
 @Composable
 internal fun SetupScreen(activity: ComponentActivity, resumeCount: Int) {
@@ -118,8 +120,7 @@ internal fun SetupScreen(activity: ComponentActivity, resumeCount: Int) {
         Text("Push delivery", style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() })
         if (PushSetup.configured) {
-            Text("Copy this phone’s registration token to your trusted sender for a manual push test.")
-            CopyDeviceToken(activity)
+            RegistrationControls(activity)
         } else {
             Text("Firebase is not configured in this build. Local test notifications are available above.")
         }
@@ -199,43 +200,81 @@ private fun TestImportanceMenu(importance: AlertImportance, enabled: Boolean, ch
 }
 
 @Composable
-private fun CopyDeviceToken(activity: ComponentActivity) {
-    val scope = rememberCoroutineScope()
-    var fetching by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
-    OutlinedButton(enabled = !fetching, onClick = {
-        fetching = true
-        status = "Requesting device token…"
-        scope.launch {
-            try {
-                val token = suspendCancellableCoroutine<String?> { continuation ->
-                    PushSetup.requestToken { continuation.resume(it) }
-                }
-                status = when {
-                    token.isNullOrBlank() -> "Could not get a token. Check internet access, Google Play services and Firebase setup."
-                    !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) ->
-                        "Return to Setup and tap again to copy your token."
-                    else -> {
-                        val clip = ClipData.newPlainText("Device token", token)
-                        clip.description.extras = PersistableBundle().apply {
-                            val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                ClipDescription.EXTRA_IS_SENSITIVE
-                            } else "android.content.extra.IS_SENSITIVE"
-                            putBoolean(key, true)
-                        }
-                        val clipboard = activity.getSystemService(ClipboardManager::class.java)
-                        if (clipboard == null) "Clipboard unavailable." else {
-                            clipboard.setPrimaryClip(clip)
-                            "Device token copied."
-                        }
-                    }
-                }
-            } catch (_: SecurityException) {
-                status = "Could not access the device token or clipboard."
-            } finally {
-                fetching = false
-            }
+private fun RegistrationControls(activity: ComponentActivity) {
+    val registration = remember(activity) { DeviceRegistration(activity) }
+    val state by registration.updates.collectAsState(initial = registration.status)
+    var confirm by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf(false) }
+    var status by remember(state == DeviceRegistration.Status.NONE) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(pending, state) {
+        if (state != DeviceRegistration.Status.NONE) {
+            pending = false
+            if (state == DeviceRegistration.Status.CHANGED) status = null
+        } else if (pending) {
+            delay(30_000)
+            pending = false
+            status = "Still waiting for Firebase. Check your connection and Google Play services, then retry."
         }
-    }) { Text("Copy device token") }
+    }
+
+    if (state == DeviceRegistration.Status.NONE) {
+        Text("Register with Firebase to get this phone’s installation ID. If you already receive alerts, " +
+            "have your sender ready before switching.")
+        OutlinedButton(enabled = !pending, onClick = { confirm = true }) {
+            Text(if (pending) "Registering…" else "Register this phone")
+        }
+        if (confirm) {
+            AlertDialog(
+                onDismissRequest = { confirm = false },
+                title = { Text("Register this phone?") },
+                text = { Text("This replaces the previous device token. Push alerts will pause until you " +
+                    "give the new installation ID to your sender. Saved alerts stay on this phone.") },
+                confirmButton = {
+                    Button(onClick = {
+                        confirm = false
+                        pending = true
+                        status = null
+                        PushSetup.register {
+                            pending = false
+                            status = "Registration failed. Check your connection, Google Play services and Firebase setup."
+                        }
+                    }) { Text("Register") }
+                },
+                dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
+            )
+        }
+    } else {
+        if (state == DeviceRegistration.Status.CHANGED) {
+            StatusText("Your installation ID changed. Update your sender to keep receiving alerts.")
+        }
+        Text("Registered with Firebase. Share the installation ID privately with your sender. " +
+            "If you already updated your sender, no further action is needed.")
+        OutlinedButton(onClick = { status = copyInstallationId(activity, registration) }) {
+            Text("Copy installation ID")
+        }
+    }
     status?.let { StatusText(it) }
+}
+
+private fun copyInstallationId(activity: ComponentActivity, registration: DeviceRegistration): String {
+    val id = registration.installationId ?: return "Registration changed. Try again."
+    if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+        return "Return to Setup to copy your installation ID."
+    }
+    val clipboard = activity.getSystemService(ClipboardManager::class.java) ?: return "Clipboard unavailable."
+    val clip = ClipData.newPlainText("Firebase installation ID", id)
+    clip.description.extras = PersistableBundle().apply {
+        val key = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ClipDescription.EXTRA_IS_SENSITIVE
+        } else "android.content.extra.IS_SENSITIVE"
+        putBoolean(key, true)
+    }
+    return try {
+        clipboard.setPrimaryClip(clip)
+        registration.copied(id)
+        "Installation ID copied. Keep it private."
+    } catch (_: SecurityException) {
+        "Could not access the clipboard."
+    }
 }

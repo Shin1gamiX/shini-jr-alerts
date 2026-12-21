@@ -3,12 +3,12 @@ package com.shin1gamix.shinijralerts
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.database.sqlite.SQLiteException
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.net.toUri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -203,7 +203,7 @@ class MainActivity : ComponentActivity() {
                     SelectionContainer { Text(url, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Button(onClick = {
                         linkError = if (isSafeHttpsLink(url) &&
-                            openExternal(Intent(Intent.ACTION_VIEW, Uri.parse(url).normalizeScheme())
+                            openExternal(Intent(Intent.ACTION_VIEW, url.toUri().normalizeScheme())
                                 .addCategory(Intent.CATEGORY_BROWSABLE))) null
                         else "This link could not be opened."
                     }) { Text("Open HTTPS link") }

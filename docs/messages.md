@@ -4,12 +4,12 @@ A scheduled job, monitoring service or other trusted sender can use the [Python 
 
 ## Example request body
 
-Send a **data-only** message to one current Android registration token. Use an OAuth access token on the sender for the Firebase project that owns the app. Keep both tokens out of source control and logs.
+Send a **data-only** message to one registered Firebase installation ID (FID). Use the value from **Setup → Copy installation ID** in `message.fid`. Authorize the HTTP request with an OAuth access token on the sender for the Firebase project that owns the app. Keep both values out of source control and logs.
 
 ```json
 {
   "message": {
-    "token": "<registration-token>",
+    "fid": "<registered-installation-id>",
     "android": { "priority": "HIGH" },
     "data": {
       "id": "garden-2026-06-15-01",
@@ -21,6 +21,8 @@ Send a **data-only** message to one current Android registration token. Use an O
   }
 }
 ```
+
+For a [migration from registration tokens](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids), update every sender before registering the new app. Continue to target unmigrated installations with `message.token`. Once FID registration succeeds, the old token stops working. Switch to `message.fid` immediately. Send exactly one target field per request.
 
 Omit the `notification` block. Android can [handle those messages differently in the background](https://firebase.google.com/docs/cloud-messaging/android/receive-messages), bypassing the app's normal storage and display path.
 
@@ -50,12 +52,12 @@ For an [Urgent alarm](../README.md#urgent-alarms), use `"importance": "urgent"` 
 | --- | --- |
 | Setup says Firebase is unconfigured | Install the push APK. Check the client file path and use `-PwithPush=true` for the build. |
 | No matching client for the package | Confirm the Android application ID exactly matches the app registered in Firebase. Get a fresh Android client file after correcting it. |
-| The token cannot be copied | Keep Setup open. Check connectivity and Google Play services, then try again. |
+| The installation ID cannot be copied | Wait for registration to finish in Setup. Check connectivity and Google Play services, then try again. |
 | HTTP 401 or 403 | Refresh sender credentials and verify the FCM API, project ID and sender permissions. |
-| HTTP 400 or 404 | Check the data format, project ID and current device token. Replace an unregistered token with a fresh one from Setup. |
-| Accepted but absent from the timeline | Open the push build once after installation or a force stop. Verify the device token, network, unique message ID and data-only format. Check device background restrictions. |
+| HTTP 400 or 404 | Check the payload, project and target field. For `UNREGISTERED`, stop retrying the stale target. Confirm registration in Setup and update every sender with the current installation ID. |
+| Accepted but absent from the timeline | Open the push build once after installation or a force stop. Verify the installation ID, network, unique message ID and data-only format. Check device background restrictions. |
 | Saved but silent | Check the app permission, the specific channel, Do Not Disturb and lock-screen visibility. Try a local test at the same level. |
 
-When reporting a problem, include the build variant, Android version and redacted error. Leave out tokens, keys, private messages and Firebase configuration files.
+When reporting a problem, include the build variant, Android version and redacted error. Leave out installation IDs, tokens, keys, private messages and Firebase configuration files.
 
 [Back to setup](../README.md)

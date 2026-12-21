@@ -12,13 +12,14 @@ object PushSetup {
             false
         }
 
-    fun requestToken(onResult: (String?) -> Unit) {
-        if (!configured) {
-            onResult(null)
-            return
-        }
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            onResult(if (task.isSuccessful) task.result else null)
+    fun register(onFailure: () -> Unit) {
+        // The task has no ID result. Only the service callback confirms registration.
+        try {
+            FirebaseMessaging.getInstance().register().addOnCompleteListener {
+                if (!it.isSuccessful) onFailure()
+            }
+        } catch (_: IllegalStateException) {
+            onFailure()
         }
     }
 }

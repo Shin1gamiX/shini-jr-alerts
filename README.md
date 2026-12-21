@@ -37,7 +37,7 @@ git clone https://github.com/Shin1gamiX/shini-jr-alerts.git
 cd shini-jr-alerts
 ```
 
-Run the build commands from the repository root. The included Gradle wrapper retrieves Gradle and build dependencies on the first online build. SDK auto-installation is disabled.
+Run the build commands from the repository root. On the first online build, the wrapper retrieves Gradle 9.9.4 and verifies its SHA-256 checksum. Gradle then resolves the build dependencies. SDK auto-installation is disabled.
 
 **Windows PowerShell**
 
@@ -78,13 +78,22 @@ Use a phone with Google Play services and an internet connection. You can skip t
 ./gradlew -PwithPush=true :app:assemblePushDebug
 ```
 
-Install `app/build/outputs/apk/push/debug/app-push-debug.apk` using the same steps as above. Open **Setup → Copy device token** and transfer the registration token privately to the sender. The app has no automatic token sync. Copy the current token again if it changes, particularly after a reinstall or clearing app data.
+Install `app/build/outputs/apk/push/debug/app-push-debug.apk` using the same steps as above.
+
+### Register a phone
+
+1. Prepare the sender first. Open **Setup → Register this phone**. If this phone uses a previous version, read the migration note below before confirming.
+2. Tap **Register**. When Firebase confirms registration, select **Copy installation ID**. Transfer that ID privately to the sender. The app marks the clipboard content as sensitive and excludes the saved identifier from backups.
+3. Update your sender when the ID changes, including after clearing app data or reinstalling. The phone renews registration with Firebase after you opt in. Transferring the ID to your sender is a separate manual step.
+
+> [!WARNING]
+> **Upgrading from v0.4 or earlier** — Firebase invalidates the old token on successful registration with a Firebase installation ID (FID). Until each sender has the replacement ID, pushes can fail. A backup of the old token cannot undo this. During migration, older app installations can use the manual sender's `--legacy-token` option or the existing `SHINI_DEVICE_TOKEN` environment variable. Configure just one target. [Firebase migration guide](https://firebase.google.com/docs/cloud-messaging/migrate/tokens-to-fids)
 
 Both builds use the same application ID by default. Keep the **same ID and signing key** to install an update over a previous build. Debug builds are for personal testing. For long-term distribution, [sign your own release](https://developer.android.com/studio/publish/app-signing) and keep the key safe.
 
 ## Send an alert
 
-The command-line sender uses **Python 3.10+** and the standard library. Use `python3` or `py -3` in place of `python` if needed. Try this first with sample text. It prints a payload with a placeholder token and makes no network request. Keep in mind that message text entered at the command line may remain in shell history.
+The command-line sender uses **Python 3.12+** and the standard library. Use `python3` or `py -3` in place of `python` if needed. Try this first with sample text. It prints a payload with a dummy installation ID and makes no network request. Keep in mind that message text entered at the command line may remain in shell history.
 
 ```sh
 python sender/send_alert.py --project example-alerts --title "Garden" --body "Water the basil" --importance low --dry-run
@@ -94,7 +103,7 @@ For one real push, run the sender on a trusted machine.
 
 1. Use an account with `cloudmessaging.messages.create` on your Firebase project. See the [FCM IAM roles](https://docs.cloud.google.com/iam/docs/roles-permissions/firebasecloudmessaging) and [HTTP v1 authorization guide](https://firebase.google.com/docs/cloud-messaging/send/v1-api).
 2. Sign in with the [Google Cloud CLI](https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/print-access-token) using `gcloud auth application-default login`. The script asks `gcloud` for a short-lived access token. Alternatively, supply a valid OAuth access token in the sender's `SHINI_FCM_ACCESS_TOKEN` environment variable.
-3. Replace `example-alerts` with your **project ID** and run the command below. Paste the phone token at the hidden prompt. For a non-interactive sender, provide `SHINI_DEVICE_TOKEN` through a private environment.
+3. Replace `example-alerts` with your **project ID** and run the command below. Paste the installation ID at the hidden prompt. For a non-interactive sender, provide `SHINI_INSTALLATION_ID` through a private environment.
 
 ```sh
 python sender/send_alert.py --project example-alerts --title "Garden" --body "Water the basil" --importance low
@@ -140,6 +149,8 @@ python sender/send_alert.py --project example-alerts --title "Freezer door open"
 ```
 
 ## Development
+
+Read the [v0.5.0 compatibility notes](docs/compatibility.md) for the sender migration order, rollback limits, dependency choices and maintenance checks.
 
 The build selects one flavor at a time. Use `-PwithPush=true` for every push task, including lint. From the repository root, run these checks with `.\gradlew.bat` in place of `./gradlew` on Windows.
 

@@ -1,2 +1,2 @@
-google-auth[requests]==2.63.4
+google-auth[requests]==2.63.7
 mcp==1.30.0

@@ -18,7 +18,7 @@ from google.oauth2.service_account import Credentials
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from send_alert import AlertImportance, SenderError, build_data, send, validate_token
+from send_alert import AlertImportance, InstallationId, SenderError, build_data, send, validate_token
 
 
 TOKEN_URI = "https://oauth2.googleapis.com/token"
@@ -57,8 +57,18 @@ def read_secret(name: str, max_bytes: int) -> str:
         raise SenderError(f"Sender setup incomplete. Check the server's {name} file.") from None
 
 
-def registered_device() -> str:
-    return validate_token(read_secret("device-token", 8192), "Stored device token")
+def registered_device() -> InstallationId | str:
+    directory = Path(os.environ.get("SHINI_SECRETS_DIR", ""))
+    if not directory.is_absolute():
+        raise SenderError("Set SHINI_SECRETS_DIR to the absolute path of your private credential directory.")
+    try:
+        (directory / "installation-id").lstat()
+    except FileNotFoundError:
+        # Only for a previous app version that has not opted into FID registration.
+        return validate_token(read_secret("device-token", 8192), "Stored device token")
+    except OSError:
+        raise SenderError("Cannot check the device registration.") from None
+    return InstallationId(read_secret("installation-id", 128).strip())
 
 
 def sender_credentials(project: str) -> Credentials:
@@ -152,7 +162,7 @@ def main(argv=None) -> int:
         except SenderError as exc:
             print(str(exc), file=sys.stderr)
             return 1
-        print("Device token and service-account file passed local checks.")
+        print("Device registration and service-account file passed local checks.")
         return 0
     mcp.run(transport="stdio")
     return 0

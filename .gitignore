@@ -41,6 +41,8 @@ credentials/
 *service_account*
 *device-token*
 *device_token*
+*installation-id*
+*installation_id*
 *.token
 *.db
 *.db-*

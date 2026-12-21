@@ -7,6 +7,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -29,7 +30,6 @@ internal class AlarmOutput(context: Context, onFocusLost: () -> Unit) : AutoClos
         }
         .build()
 
-    @Suppress("DEPRECATION")
     private val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         context.getSystemService(VibratorManager::class.java)?.defaultVibrator
     } else {
@@ -61,7 +61,6 @@ internal class AlarmOutput(context: Context, onFocusLost: () -> Unit) : AutoClos
         return true
     }
 
-    @Suppress("DEPRECATION") // This overload supports alarm attributes back to Android 8.
     private fun startVibration() {
         val device = vibrator ?: return
         try {
@@ -69,7 +68,14 @@ internal class AlarmOutput(context: Context, onFocusLost: () -> Unit) : AutoClos
             val beat = longArrayOf(330, 140, 330, CYCLE_MS - 800L)
             val times = LongArray(beat.size * CYCLES) { beat[it % beat.size] }
             val amplitudes = IntArray(times.size) { if (it % 2 == 0) 255 else 0 }
-            device.vibrate(VibrationEffect.createWaveform(times, amplitudes, -1), attributes)
+            val effect = VibrationEffect.createWaveform(times, amplitudes, -1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                device.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+            } else {
+                // API 26–32 only. Remove this overload when minSdk reaches 33.
+                @Suppress("DEPRECATION")
+                device.vibrate(effect, attributes)
+            }
             vibrating = true
         } catch (_: SecurityException) {
             // A disabled haptic device must not interrupt working alarm audio.

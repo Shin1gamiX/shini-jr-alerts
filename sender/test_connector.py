@@ -46,6 +46,21 @@ class ConnectorTests(unittest.TestCase):
                     with self.assertRaises(SenderError):
                         connector.registered_device()
 
+    def test_installation_id_supersedes_legacy_token_and_rotates(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"SHINI_SECRETS_DIR": directory}):
+            root = Path(directory)
+            (root / "device-token").write_text("legacy", encoding="ascii")
+            (root / "device-token").chmod(0o600)
+            for value in ("d" * 22, "f" * 22):
+                new = root / "next"
+                new.write_text(value + "\n", encoding="ascii")
+                new.chmod(0o600)
+                new.replace(root / "installation-id")
+                self.assertEqual(connector.registered_device().value, value)
+            (root / "installation-id").write_text("invalid", encoding="ascii")
+            with self.assertRaises(SenderError):
+                connector.registered_device()
+
     def test_project_and_directory_must_be_set(self):
         with patch.dict(os.environ, {"SHINI_FIREBASE_PROJECT": ""}), self.assertRaises(SenderError):
             connector.firebase_project()
@@ -196,6 +211,7 @@ class ConnectorTests(unittest.TestCase):
 
     def test_offline_readiness_reports_missing_secrets_without_sending(self):
         with (
+            patch.dict(os.environ, {"SHINI_SECRETS_DIR": str(Path.cwd())}),
             patch.object(connector, "read_secret", side_effect=SenderError("Check device-token.")),
             patch.object(connector, "oauth_token") as auth,
             patch.object(connector, "send") as fcm,
