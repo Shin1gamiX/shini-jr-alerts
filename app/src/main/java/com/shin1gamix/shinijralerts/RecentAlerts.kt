@@ -250,6 +250,7 @@ private fun AlertRow(alert: Alert, zone: ZoneId, connected: Boolean, onClick: ()
         AlertImportance.LOW -> if (dark) Color(0xFF77DCB5) else Color(0xFF126C4D)
         AlertImportance.MEDIUM -> if (dark) Color(0xFFFFBF73) else Color(0xFF895005)
         AlertImportance.HIGH -> if (dark) Color(0xFFFF8791) else Color(0xFFBD263B)
+        AlertImportance.URGENT -> if (dark) Color(0xFFFF91E2) else Color(0xFFA20C73)
     }
     val line = MaterialTheme.colorScheme.outlineVariant
     val time = ClockTime.format(Instant.ofEpochMilli(alert.timestamp).atZone(zone))

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -130,12 +132,26 @@ class MainActivity : ComponentActivity() {
         val selected = alertId
         val inInbox = selected == null && !showSetup
         val inboxState = rememberSaveableStateHolder()
+        val activeAlarm by UrgentAlarm.activeId.collectAsState()
+        LaunchedEffect(selected, activeAlarm) {
+            if (selected != null && selected == activeAlarm) UrgentAlarm.stop(applicationContext, selected)
+        }
         BackHandler(enabled = !inInbox, onBack = ::goToInbox)
         Column(
             modifier = Modifier.fillMaxSize().safeDrawingPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(modifier = Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+                activeAlarm?.let { id ->
+                    Button(
+                        onClick = { UrgentAlarm.stop(applicationContext, id) },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                            .semantics { liveRegion = LiveRegionMode.Assertive },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFA20C73), contentColor = Color.White
+                        ),
+                    ) { Text("Stop alarm") }
+                }
                 if (!inInbox) {
                     TextButton(onClick = ::goToInbox, modifier = Modifier.padding(start = 16.dp, top = 4.dp)) {
                         Text("Back to alerts")

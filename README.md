@@ -10,17 +10,17 @@ Build the **local** version to try the app without an account. Build the **push*
 
 ## Screenshots
 
-Browse alerts by day, open a message, or test a notification from Setup. These screenshots use fictional alerts in the local build.
+Browse alerts by day, open a message, or test an urgent alarm from Setup. These screenshots use fictional alerts on an Android emulator.
 
 <p align="center">
-  <a href="docs/screenshots/recent-alerts.png"><img src="docs/screenshots/recent-alerts.png" width="32%" alt="Recent alerts in dark mode, grouped by day with all four importance levels"></a>
+  <a href="docs/screenshots/recent-alerts.png"><img src="docs/screenshots/recent-alerts.png" width="32%" alt="Recent alerts in dark mode, grouped by day with color-coded importance labels"></a>
   <a href="docs/screenshots/alert-details.png"><img src="docs/screenshots/alert-details.png" width="32%" alt="A high-priority train platform change in light mode, with a send time and an optional link"></a>
-  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="32%" alt="Setup showing notification permissions, importance selection and the local test button"></a>
+  <a href="docs/screenshots/setup.png"><img src="docs/screenshots/setup.png" width="32%" alt="Setup with ringing enabled for Urgent and a warning above the local alarm test"></a>
 </p>
 
 ### Notification panel
 
-Each alert has a colored dot and a text label for its importance. In this Android 13 example, High appears on its own. Expanding the group reveals Medium, Low and Info. Grouping and icon colors can vary by device.
+Each alert has a colored marker and an importance label. This Android 13 example shows the four original levels. Version 0.4.0 adds [Urgent](#urgent-alarms) with a siren marker. Grouping and icon colors can vary by device.
 
 <p align="center">
   <a href="docs/screenshots/notification-panel.png"><img src="docs/screenshots/notification-panel.png" width="360" alt="Android notification panel showing a red High train update, orange Medium library reminder, green Low plant reminder and blue Info backup confirmation"></a>
@@ -121,10 +121,23 @@ The Kotlin and Jetpack Compose app saves up to **100** alerts in a local SQLite 
 | 🟢 Low | Silent |
 | 🟠 Medium | Standard notification, the default |
 | 🔴 High | May show a heads-up notification |
+| 🚨 Urgent | Rings and vibrates for up to 60 seconds, even in Silent mode when alarms are allowed |
 
 Device settings control the final sound, visibility and interruption level. The [message reference](docs/messages.md) covers the payload, retries and troubleshooting.
 
 A sender needs to be running **when it sends**. For unattended alerts, run your own sender on an available host. No public webhook or permanently running PC is required. The optional [MCP connector](sender/CONNECT.md) lets a trusted client send to one configured device over standard input and output.
+
+## Urgent alarms
+
+Use `urgent` for time-critical messages. **Setup → Ring for urgent alerts** starts enabled. Set a comfortable alarm volume, select **Urgent** in the local test menu and send a local notification. Tap **Stop alarm** in the notification or app, or open that alert to silence it. Turning the switch off stops a current alarm and keeps future urgent alerts visual.
+
+The app uses a short-lived foreground service for alarm audio, vibration and a timed CPU wake lock. It leaves the phone's volume and Do Not Disturb settings unchanged. Keep alarm volume above zero and allow alarms in Do Not Disturb. An urgent alert can arrive silently if the channel is blocked or lowered, [Android restricts background starts](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start), or the push is stale. Test on your own device with the screen locked.
+
+The sender sets a two-minute [FCM lifetime](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan) for Urgent. Try the payload without ringing a phone.
+
+```sh
+python sender/send_alert.py --project example-alerts --title "Freezer door open" --body "Please check the door now." --importance urgent --dry-run
+```
 
 ## Development
 

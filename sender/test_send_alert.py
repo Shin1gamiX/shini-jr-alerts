@@ -22,7 +22,9 @@ class SenderTests(unittest.TestCase):
               patch.object(sender.request, "build_opener") as network,
               redirect_stdout(output)):
             self.assertEqual(sender.main(ARGS + ["--dry-run"]), 0)
-        data = json.loads(output.getvalue())["message"]["data"]
+        message = json.loads(output.getvalue())["message"]
+        self.assertEqual(message["android"], {"priority": "HIGH"})
+        data = message["data"]
         self.assertEqual(UUID(data["id"]).version, 4)
         self.assertEqual(data["title"], "Sample")
         self.assertEqual(data["body"], "Body")
@@ -57,7 +59,7 @@ class SenderTests(unittest.TestCase):
             sender.build_data("alert", "x" * 65, "😀" * 1000, importance="medium")
 
     def test_explicit_importance_in_cli_payload(self):
-        for level in ("info", "low", "medium", "high"):
+        for level in ("info", "low", "medium", "high", "urgent"):
             output = io.StringIO()
             with self.subTest(level=level), redirect_stdout(output):
                 result = sender.main(ARGS + ["--id", "retry-1", "--importance", level, "--dry-run"])
@@ -65,10 +67,13 @@ class SenderTests(unittest.TestCase):
                 message = json.loads(output.getvalue())["message"]
                 self.assertEqual(message["data"]["importance"], level)
                 self.assertEqual(message["data"]["id"], "retry-1")
-                self.assertEqual(message["android"]["priority"], "HIGH")
+                if level == "urgent":
+                    self.assertEqual(message["android"], {"priority": "HIGH", "ttl": "120s"})
+                else:
+                    self.assertEqual(message["android"], {"priority": "HIGH"})
 
     def test_rejects_unknown_importance(self):
-        for invalid in ("", "HIGH", " high ", "critical"):
+        for invalid in ("", "HIGH", " high ", "URGENT", " urgent ", "critical"):
             with self.subTest(invalid=invalid), self.assertRaises(sender.SenderError):
                 sender.build_data("id", "T", "B", importance=invalid)
 

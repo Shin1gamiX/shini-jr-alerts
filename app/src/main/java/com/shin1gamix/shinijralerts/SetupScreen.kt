@@ -17,9 +17,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -27,6 +30,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,7 +41,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -61,6 +67,7 @@ internal fun SetupScreen(activity: ComponentActivity, resumeCount: Int) {
     val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     var settingsError by remember { mutableStateOf(false) }
+    var ringingEnabled by remember(resumeCount) { mutableStateOf(UrgentAlarm.isEnabled(activity)) }
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -87,7 +94,26 @@ internal fun SetupScreen(activity: ComponentActivity, resumeCount: Int) {
         }) { Text("Open notification settings") }
         if (settingsError) StatusText("Open Android Settings, then Apps, Shini Jr Alerts, and Notifications.")
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-        LocalTestControls(activity)
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                value = ringingEnabled,
+                role = Role.Switch,
+                onValueChange = { checked ->
+                    UrgentAlarm.setEnabled(activity, checked)
+                    ringingEnabled = checked
+                },
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Ring for urgent alerts", modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge)
+            Switch(checked = ringingEnabled, onCheckedChange = null)
+        }
+        Text("Urgent alerts can ring and vibrate for up to 60 seconds, even in Silent mode. " +
+            "Keep alarm volume above zero and allow alarms in Do Not Disturb.")
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+        LocalTestControls(activity, ringingEnabled)
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
         Text("Push delivery", style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() })
@@ -101,16 +127,22 @@ internal fun SetupScreen(activity: ComponentActivity, resumeCount: Int) {
 }
 
 @Composable
-private fun LocalTestControls(activity: ComponentActivity) {
+private fun LocalTestControls(activity: ComponentActivity, ringingEnabled: Boolean) {
     val context = activity.applicationContext
     val scope = rememberCoroutineScope()
     var importance by rememberSaveable { mutableStateOf(AlertImportance.MEDIUM) }
     var testing by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
+    var status by remember(importance) { mutableStateOf<String?>(null) }
 
     Text("Local test", style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() })
     TestImportanceMenu(importance, enabled = !testing) { importance = it }
+    if (importance == AlertImportance.URGENT) {
+        StatusText(
+            if (ringingEnabled) "This test can sound an alarm. Tap Stop alarm to silence it."
+            else "Ringing is off. Turn it on above to test the alarm."
+        )
+    }
     OutlinedButton(enabled = !testing, onClick = {
         val selected = importance
         testing = true

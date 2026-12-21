@@ -46,7 +46,9 @@ Restrict client access to trusted users. Discover `send_alert` and invoke it onc
 {"title":"Test alert","body":"Sent from my MCP client","importance":"low"}
 ```
 
-Only `title` and `body` are required. Optional inputs are `link` (HTTPS), `importance` (`info`, `low`, `medium` or `high`) and `alert_id` for retries. The caller cannot select a recipient. After a key or token change, replace the relevant file. The connector rereads both files on each send.
+Only `title` and `body` are required. Optional inputs are `link` (HTTPS), `importance` (`info`, `low`, `medium`, `high` or `urgent`) and `alert_id` for retries. The caller cannot select a recipient. After a key or token change, replace the relevant file. The connector rereads both files on each send.
+
+Reserve `urgent` for time-critical messages. On version 0.4.0 or later it can [ring in Silent mode](../README.md#urgent-alarms) for up to 60 seconds. Set explicit conditions for its use in any automation. The default remains `medium`.
 
 Match the returned ID with the alert on the phone. See [message rules and troubleshooting](../docs/messages.md) if it does not arrive.
 

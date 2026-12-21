@@ -5,6 +5,9 @@ import com.google.firebase.messaging.RemoteMessage
 
 class AlertMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
-        Alerts.receive(this, message.data, sentAt = message.sentTime)
+        Alerts.receive(
+            this, message.data, sentAt = message.sentTime,
+            allowAlarm = message.priority == RemoteMessage.PRIORITY_HIGH,
+        )
     }
 }

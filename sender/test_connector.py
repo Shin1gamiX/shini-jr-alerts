@@ -58,8 +58,9 @@ class ConnectorTests(unittest.TestCase):
         tool = tools[0]
         properties = tool.inputSchema["properties"]
         self.assertEqual(set(properties), {"title", "body", "link", "alert_id", "importance"})
-        self.assertIn({"enum": ["info", "low", "medium", "high"], "type": "string"},
+        self.assertIn({"enum": ["info", "low", "medium", "high", "urgent"], "type": "string"},
                       properties["importance"]["anyOf"])
+        self.assertIn("silent mode", tool.description)
         self.assertEqual(set(tool.inputSchema["required"]), {"title", "body"})
         self.assertFalse(tool.annotations.readOnlyHint)
         self.assertTrue(tool.annotations.destructiveHint)
@@ -96,6 +97,23 @@ class ConnectorTests(unittest.TestCase):
                     data = fcm.call_args.args[1]
                     self.assertEqual(data, {"id": "retry-1", "title": "T", "body": "B", "importance": level})
             self.assertEqual(fcm.call_count, 4)
+
+    def test_urgent_tool_sets_two_minute_expiry_on_fcm_request(self):
+        with (
+            patch.object(connector, "registered_device", return_value="registered"),
+            patch.object(connector, "sender_credentials"),
+            patch.object(connector, "oauth_token", return_value="fake"),
+            patch("send_alert.request.build_opener") as factory,
+        ):
+            opener = factory.return_value
+            opener.open.return_value = io.BytesIO(b'{"name":"test-receipt"}')
+            asyncio.run(connector.send_alert("T", "B", alert_id="test-1", importance="urgent"))
+        opener.open.assert_called_once()
+        self.assertEqual(json.loads(opener.open.call_args.args[0].data)["message"], {
+            "token": "registered",
+            "data": {"id": "test-1", "title": "T", "body": "B", "importance": "urgent"},
+            "android": {"priority": "HIGH", "ttl": "120s"},
+        })
 
     def test_rejects_bad_payload_before_auth(self):
         with patch.object(connector, "registered_device") as target:

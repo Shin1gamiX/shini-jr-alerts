@@ -31,10 +31,12 @@ All values inside `data` are strings. The bundled sender limits the keys and val
 | `id` | Required. 1–128 ASCII letters, digits, periods, underscores or hyphens. The sender generates a UUID when omitted from the command. |
 | `title` | Required. 1–120 Unicode code points after trimming. |
 | `body` | Required. 1–1,000 Unicode code points after trimming. |
-| `importance` | Optional. `info`, `low`, `medium` or `high`. The app uses `medium` when absent or unknown. |
+| `importance` | Optional. `info`, `low`, `medium`, `high` or `urgent`. The app uses `medium` when absent or unknown. |
 | `link` | Optional. An HTTPS URL up to 2,048 characters with a host and no embedded credentials. Omit the field for an alert without a link. |
 
-**Transport and display are independent.** The bundled sender requests [high-priority FCM transport](https://firebase.google.com/docs/cloud-messaging/android-message-priority) for visible alerts. The `importance` field picks one of four Android notification channels. For example, the gardening alert above requests prompt transport and uses the silent Low channel. When writing a custom sender, use normal transport for non-urgent updates that can wait.
+**Transport and display are independent.** The bundled sender requests [high-priority FCM transport](https://firebase.google.com/docs/cloud-messaging/android-message-priority) for visible alerts. The `importance` field picks one of five Android notification channels. For example, the gardening alert above requests prompt transport and uses the silent Low channel. When writing a custom sender, use normal transport for non-urgent updates that can wait.
+
+For an [Urgent alarm](../README.md#urgent-alarms), use `"importance": "urgent"` inside `data` and `"android": {"priority": "HIGH", "ttl": "120s"}` inside `message`. The bundled sender sets both automatically for Urgent. Each new Urgent replaces the previous ringing alarm. The phone only attempts to ring for high-priority deliveries with an FCM send time less than two minutes old and no more than 30 seconds ahead of its clock. A missed deadline, a missing timestamp or an FCM priority downgrade can leave a visual alert without the alarm. Keep automatic time enabled.
 
 ## Delivery and retries
 

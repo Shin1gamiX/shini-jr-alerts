@@ -7,7 +7,8 @@ enum class AlertImportance(val wireName: String, val label: String, val color: I
     INFO("info", "Info", 0xFF1976D2.toInt()),
     LOW("low", "Low", 0xFF208455.toInt()),
     MEDIUM("medium", "Medium", 0xFFCA8100.toInt()),
-    HIGH("high", "High", 0xFFD33541.toInt());
+    HIGH("high", "High", 0xFFD33541.toInt()),
+    URGENT("urgent", "Urgent", 0xFFD51078.toInt());
 
     companion object {
         fun fromWireName(value: String?): AlertImportance =
@@ -25,6 +26,11 @@ data class Alert(
     val sentAt: Long? = null,
 ) {
     val timestamp: Long get() = sentAt ?: receivedAt
+
+    // Missing or implausibly future timestamps must never trigger a remote alarm.
+    fun canRingAt(now: Long): Boolean =
+        importance == AlertImportance.URGENT && sentAt != null && sentAt > 0L &&
+            now - sentAt in -30_000L until 120_000L
 
     companion object {
         private val idPattern = Regex("[A-Za-z0-9._-]{1,128}")
